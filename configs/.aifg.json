@@ -1,0 +1,25 @@
+{
+  "rules": [
+    { "ruleId": "sec-no-dangerously-set-innerhtml", "enabled": true, "severity": "error" },
+    { "ruleId": "sec-no-eval", "enabled": true, "severity": "error" },
+    { "ruleId": "sec-no-hardcoded-secrets", "enabled": true, "severity": "error" },
+    { "ruleId": "sec-https-only", "enabled": true, "severity": "warning" },
+    { "ruleId": "ts-no-any", "enabled": true, "severity": "warning" },
+    { "ruleId": "ts-explicit-return-type", "enabled": true, "severity": "info" },
+    { "ruleId": "ts-no-non-null-assertion", "enabled": true, "severity": "warning" },
+    { "ruleId": "bp-no-console-log", "enabled": true, "severity": "warning" },
+    { "ruleId": "bp-no-var", "enabled": true, "severity": "warning" },
+    { "ruleId": "bp-prefer-const", "enabled": true, "severity": "info" },
+    { "ruleId": "perf-no-large-bundle", "enabled": true, "severity": "warning" },
+    { "ruleId": "perf-no-inline-function", "enabled": true, "severity": "warning" },
+    { "ruleId": "react-use-key-prop", "enabled": true, "severity": "error" },
+    { "ruleId": "react-no-unused-props", "enabled": true, "severity": "warning" }
+  ],
+  "frameworks": ["react"],
+  "aiTools": [
+    { "name": "claude-code", "enabled": true }
+  ],
+  "output": {
+    "format": "console"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "extends": ["./configs/.aifg.json"],
+  "rules": [
+    {
+      "ruleId": "bp-no-console-log",
+      "enabled": true,
+      "severity": "error",
+      "options": {
+        "allow": ["warn", "error"]
+      }
+    },
+    {
+      "ruleId": "ts-no-any",
+      "enabled": true,
+      "severity": "error"
+    }
+  ],
+  "aiTools": [
+    {
+      "name": "claude-code",
+      "configPath": ".claude/rules.md",
+      "enabled": true
+    }
+  ],
+  "output": {
+    "format": "markdown",
+    "outputPath": ".claude/code-quality-report.md"
+  }
+}
