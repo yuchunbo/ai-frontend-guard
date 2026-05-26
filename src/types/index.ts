@@ -8,6 +8,19 @@ export interface Rule {
   check: (context: RuleContext) => RuleResult[];
 }
 
+export interface CustomRuleConfig {
+  id: string;
+  name: string;
+  description: string;
+  category: RuleCategory;
+  severity: 'error' | 'warning' | 'info';
+  framework?: string[];
+  pattern?: string;
+  regex?: string;
+  message: string;
+  suggestion?: string;
+}
+
 export type RuleCategory = 
   | 'performance'
   | 'security'
@@ -38,6 +51,7 @@ export interface RuleResult {
 
 export interface GuardConfig {
   rules: RuleConfig[];
+  customRules?: CustomRuleConfig[];
   frameworks: string[];
   aiTools: AIToolConfig[];
   output: OutputConfig;

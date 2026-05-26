@@ -30,7 +30,8 @@ program
     try {
       const scanner = new FileScanner();
       const configManager = new ConfigManager();
-      const analyzer = new CodeAnalyzer();
+      const customRules = configManager.getCustomRules();
+      const analyzer = new CodeAnalyzer(undefined, customRules);
       const reporter = new Reporter();
 
       const absolutePath = path.resolve(targetPath);
@@ -74,7 +75,9 @@ program
   .option('-f, --framework <framework>', '指定框架')
   .action(async (filePath, options) => {
     const scanner = new FileScanner();
-    const analyzer = new CodeAnalyzer();
+    const configManager = new ConfigManager();
+    const customRules = configManager.getCustomRules();
+    const analyzer = new CodeAnalyzer(undefined, customRules);
     const reporter = new Reporter();
 
     const file = scanner.scanFile(path.resolve(filePath));

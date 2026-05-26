@@ -4,15 +4,59 @@ import {
   RuleContext, 
   AnalysisResult, 
   ProjectAnalysis,
-  RuleCategory 
+  RuleCategory,
+  CustomRuleConfig
 } from '../types/index.js';
 import { allRules, getRulesByFramework } from '../rules/index.js';
 
 export class CodeAnalyzer {
   private rules: Rule[];
+  private customRules: Rule[];
 
-  constructor(enabledRules?: Rule[]) {
+  constructor(enabledRules?: Rule[], customRules?: CustomRuleConfig[]) {
     this.rules = enabledRules || allRules;
+    this.customRules = customRules ? this.convertCustomRules(customRules) : [];
+  }
+
+  private convertCustomRules(customConfigs: CustomRuleConfig[]): Rule[] {
+    return customConfigs.map(config => ({
+      id: config.id,
+      name: config.name,
+      description: config.description,
+      category: config.category,
+      severity: config.severity,
+      framework: config.framework,
+      check: (context: RuleContext): RuleResult[] => {
+        const results: RuleResult[] = [];
+        
+        if (config.pattern) {
+          if (context.code.includes(config.pattern)) {
+            results.push({
+              ruleId: config.id,
+              message: config.message,
+              severity: config.severity,
+              suggestion: config.suggestion,
+            });
+          }
+        } else if (config.regex) {
+          try {
+            const regex = new RegExp(config.regex);
+            if (regex.test(context.code)) {
+              results.push({
+                ruleId: config.id,
+                message: config.message,
+                severity: config.severity,
+                suggestion: config.suggestion,
+              });
+            }
+          } catch {
+            console.error(`Invalid regex pattern for rule ${config.id}`);
+          }
+        }
+        
+        return results;
+      },
+    }));
   }
 
   analyzeFile(code: string, filePath: string, framework?: string): AnalysisResult {
@@ -26,9 +70,11 @@ export class CodeAnalyzer {
       ? getRulesByFramework(framework)
       : this.rules;
 
+    const allApplicableRules = [...applicableRules, ...this.customRules];
+
     const results: RuleResult[] = [];
     
-    for (const rule of applicableRules) {
+    for (const rule of allApplicableRules) {
       try {
         const ruleResults = rule.check(context);
         results.push(...ruleResults);
@@ -110,10 +156,11 @@ export class CodeAnalyzer {
 
   private categorizeResults(fileResults: AnalysisResult[]): Record<RuleCategory, { score: number; issues: number }> {
     const categories: Record<string, { total: number; count: number }> = {};
+    const allRules = [...this.rules, ...this.customRules];
     
     fileResults.forEach(file => {
       file.results.forEach(result => {
-        const rule = this.rules.find(r => r.id === result.ruleId);
+        const rule = allRules.find(r => r.id === result.ruleId);
         if (rule) {
           if (!categories[rule.category]) {
             categories[rule.category] = { total: 0, count: 0 };
@@ -145,6 +192,7 @@ export class CodeAnalyzer {
   private generateRecommendations(fileResults: AnalysisResult[]): string[] {
     const recommendations: string[] = [];
     const issueCounts: Record<string, number> = {};
+    const allRules = [...this.rules, ...this.customRules];
 
     fileResults.forEach(file => {
       file.results.forEach(result => {
@@ -157,7 +205,7 @@ export class CodeAnalyzer {
       .slice(0, 5);
 
     sortedIssues.forEach(([ruleId, count]) => {
-      const rule = this.rules.find(r => r.id === ruleId);
+      const rule = allRules.find(r => r.id === ruleId);
       if (rule) {
         recommendations.push(`优先解决: ${rule.name} (${count} 处) - ${rule.description}`);
       }

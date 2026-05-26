@@ -1,5 +1,7 @@
-import { GuardConfig, RuleConfig } from '../types/index.js';
+import { GuardConfig, RuleConfig, CustomRuleConfig } from '../types/index.js';
 import { cosmiconfigSync } from 'cosmiconfig';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const defaultConfig: GuardConfig = {
   rules: [
@@ -29,7 +31,23 @@ export class ConfigManager {
 
   private loadConfig(): GuardConfig {
     const explorer = cosmiconfigSync('aifg');
-    const result = explorer.search();
+    
+    let result = explorer.search();
+    
+    if (!result) {
+      const customConfigPath = path.join(process.cwd(), '.aifg.json');
+      if (fs.existsSync(customConfigPath)) {
+        try {
+          const configContent = fs.readFileSync(customConfigPath, 'utf-8');
+          result = {
+            config: JSON.parse(configContent),
+            filepath: customConfigPath,
+          };
+        } catch (error) {
+          console.error('Error reading .aifg.json:', error);
+        }
+      }
+    }
 
     if (result && result.config) {
       return this.mergeConfig(defaultConfig, result.config);
@@ -39,10 +57,23 @@ export class ConfigManager {
   }
 
   private mergeConfig(defaultCfg: GuardConfig, userCfg: Partial<GuardConfig>): GuardConfig {
+    const mergedRules = [...defaultCfg.rules];
+    
+    if (userCfg.rules) {
+      userCfg.rules.forEach(userRule => {
+        const existingIndex = mergedRules.findIndex(r => r.ruleId === userRule.ruleId);
+        if (existingIndex >= 0) {
+          mergedRules[existingIndex] = { ...mergedRules[existingIndex], ...userRule };
+        } else {
+          mergedRules.push(userRule);
+        }
+      });
+    }
+    
     return {
       ...defaultCfg,
       ...userCfg,
-      rules: [...defaultCfg.rules, ...(userCfg.rules || [])],
+      rules: mergedRules,
     };
   }
 
@@ -66,6 +97,10 @@ export class ConfigManager {
 
   getOutputFormat(): string {
     return this.config.output.format;
+  }
+
+  getCustomRules(): CustomRuleConfig[] {
+    return this.config.customRules || [];
   }
 }
 

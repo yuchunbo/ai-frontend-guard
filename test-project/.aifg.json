@@ -1,0 +1,48 @@
+{
+  "rules": [
+    { "ruleId": "sec-no-dangerously-set-innerhtml", "enabled": true, "severity": "error" },
+    { "ruleId": "sec-no-eval", "enabled": true, "severity": "error" },
+    { "ruleId": "ts-no-any", "enabled": true, "severity": "warning" },
+    { "ruleId": "bp-no-console-log", "enabled": false },
+    { "ruleId": "perf-no-large-bundle", "enabled": true, "severity": "warning" }
+  ],
+  "customRules": [
+    {
+      "id": "custom-no-alert",
+      "name": "避免使用 alert",
+      "description": "生产环境中应避免使用 alert 弹窗",
+      "category": "best-practices",
+      "severity": "warning",
+      "pattern": "alert(",
+      "message": "检测到 alert 使用，生产环境应使用更优雅的提示方式",
+      "suggestion": "使用 Toast 组件或自定义弹窗替代 alert"
+    },
+    {
+      "id": "custom-no-console-debug",
+      "name": "避免使用 console.debug",
+      "description": "调试代码不应出现在生产环境",
+      "category": "best-practices",
+      "severity": "info",
+      "regex": "console\\.debug\\(",
+      "message": "检测到 console.debug，建议移除或使用条件编译",
+      "suggestion": "使用 NODE_ENV 条件包裹调试代码"
+    },
+    {
+      "id": "custom-import-alias",
+      "name": "使用路径别名",
+      "description": "应使用 @ 别名代替相对路径",
+      "category": "best-practices",
+      "severity": "info",
+      "regex": "from\\s+['\"]\\.\\.[/'\"]",
+      "message": "检测到相对路径导入，建议使用 @ 别名",
+      "suggestion": "配置 tsconfig.json 路径别名并使用 @/ 前缀"
+    }
+  ],
+  "frameworks": ["react"],
+  "aiTools": [
+    { "name": "claude-code", "enabled": true }
+  ],
+  "output": {
+    "format": "console"
+  }
+}
