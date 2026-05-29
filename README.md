@@ -17,6 +17,56 @@
 - ✅ 自动检测潜在的性能、安全和质量问题
 - ✅ 提供可定制的代码规范规则
 - ✅ 与主流AI工具无缝集成
+- ✅ **Trae Skill 体系支持**：支持对话调用和自动触发
+
+## 🎯 Trae Skill 体系
+
+项目内置了完整的前端领域 Skill 规约体系，支持在 Trae 对话中调用：
+
+### 技能列表
+
+| 技能名称 | 功能描述 |
+|----------|----------|
+| `frontend-code-style` | 代码规范检查（命名、TS类型、组件结构、样式、导入顺序） |
+| `frontend-code-review` | 代码审查（质量、性能、安全、可维护性、复杂度） |
+
+### 对话调用
+
+```
+# 显性调用
+用 frontend-code-review 审查 src/ 下的代码
+
+# 隐性触发
+帮我查一下这段代码规范
+做一次前端代码审查
+```
+
+### 自动调用
+
+AI Frontend Guard 执行 `aifg analyze` 时会自动调用相关 Skill，检查结果融入工具输出报告。
+
+### Skill 目录结构
+
+```
+.trae/skills/
+├── frontend-code-style/     # 代码规范规约
+│   ├── SKILL.md            # 技能入口
+│   └── references/         # 规则文件
+│       ├── naming-rules.md
+│       ├── code-style.md
+│       └── import-order.md
+└── frontend-code-review/    # 代码审查规约
+    ├── SKILL.md            # 技能入口
+    └── references/         # 规则文件
+        ├── checklist.md
+        ├── performance-checklist.md
+        ├── security-checklist.md
+        └── maintainability-checklist.md
+```
+
+### 使用说明
+
+详细使用说明请参考：[.trae/skills/USAGE.md](.trae/skills/USAGE.md)
 
 ## 🚀 快速开始
 
